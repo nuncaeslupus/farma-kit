@@ -67,7 +67,7 @@ export function isNif(v: string): boolean {
   if ((m = v.match(/^(\d{8})([A-Z])$/))) return L[+m[1] % 23] === m[2];
   if ((m = v.match(/^([XYZ])(\d{7})([A-Z])$/)))
     return L[+(NIE_PREFIX[m[1]] + m[2]) % 23] === m[3];
-  // K/L/M: minors and residents without DNI/NIE (RD 1065/2007 art. 18). The check
+  // K/L/M: minors and residents without DNI/NIE (RD 1065/2007, arts. 19-20). The check
   // letter is the DNI algorithm over the 7 digits; cross-checked against the
   // spanish-nif library spec (haztecaso.github.io/spanish-nif/nif). Not an official
   // source: AEAT does not publish the K/L/M check rule in an order we could find.

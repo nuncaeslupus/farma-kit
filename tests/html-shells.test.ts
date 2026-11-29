@@ -49,10 +49,11 @@ describe('per-language HTML shells', () => {
     });
   }
 
-  test('home shells carry the Content-Security-Policy meta', () => {
-    for (const file of GROUPS.home)
-      expect(headSignature(file).some((s) => s.includes('Content-Security-Policy')), file).toBe(
-        true,
-      );
+  test('every shell carries the Content-Security-Policy meta', () => {
+    for (const file of Object.values(GROUPS).flat()) {
+      const html = readFileSync(resolve(__dirname, '..', file), 'utf8');
+      const { document } = new JSDOM(html).window;
+      expect(document.head.querySelector('meta[http-equiv="Content-Security-Policy"]'), file).not.toBeNull();
+    }
   });
 });

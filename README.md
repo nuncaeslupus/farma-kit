@@ -18,6 +18,10 @@ It also has **barcode-scanner setup guides for Farmatic**: step-by-step configur
 you scan from the screen or a printed PDF, so a scanner reads medicine DataMatrix codes
 (lot, expiry, serial number) without errors.
 
+And a **programs section** with small Windows tools for Farmatic, such as
+[CNr](https://github.com/nuncaeslupus/cnr), which finds free *códigos nacionales* for the
+pharmacy's own articles.
+
 **→ [nuncaeslupus.github.io/farma-kit](https://nuncaeslupus.github.io/farma-kit/)**
 
 ## Quick start

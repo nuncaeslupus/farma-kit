@@ -5,6 +5,7 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
   ca: {
     navCoupons: 'Fulls de cupons',
     navScanners: 'Lectors de codis',
+    navPrograms: 'Programes',
     // Keyword-first (people search «cupons precinte» / «recepta electrònica»,
     // not the brand). Must stay in sync with ca/index.html's <title>.
     docTitle: 'Emplenar fulls de cupons precinte per a la recepta electrònica — FarmaKit',
@@ -126,6 +127,7 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
   es: {
     navCoupons: 'Hojas de cupones',
     navScanners: 'Lectores de códigos',
+    navPrograms: 'Programas',
     // Keyword-first (people search «cupones precinto» / «receta electrónica»,
     // not the brand). Must stay in sync with index.html's <title>.
     docTitle: 'Rellenar hojas de cupones precinto para la receta electrónica — FarmaKit',
@@ -245,6 +247,7 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
   eu: {
     navCoupons: 'Kupoi-orriak',
     navScanners: 'Kode-irakurgailuak',
+    navPrograms: 'Programak',
     docTitle: 'Zigilu-kupoien orriak bete errezeta elektronikorako — FarmaKit',
     appTitle:
       '<span class="lo">Zigilu-kupoien orriak</span> betetzeko tresna<br>errezeta elektronikorako',
@@ -358,6 +361,7 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
   gl: {
     navCoupons: 'Follas de cupóns',
     navScanners: 'Lectores de códigos',
+    navPrograms: 'Programas',
     docTitle: 'Encher follas de cupóns precinto para a receita electrónica — FarmaKit',
     appTitle:
       'Enchedor de <span class="lo">follas de cupóns precinto</span><br>para a receita electrónica',

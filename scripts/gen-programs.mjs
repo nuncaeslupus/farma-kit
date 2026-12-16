@@ -24,7 +24,7 @@ function programHtml(p, t) {
 ${facts}
             </ul>
             <div class="progCard-actions">
-              <a class="progBtn" href="${p.repo}/releases/latest" rel="noopener">${esc(t.download)}</a>
+              <a class="progBtn" href="${p.repo}/releases/latest/download/${p.asset}" rel="noopener">${esc(t.download)}</a>
               <a class="progLink" href="${p.repo}" rel="noopener">${esc(t.source)}</a>
             </div>
           </div>

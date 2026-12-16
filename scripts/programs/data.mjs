@@ -11,6 +11,9 @@ export const PROGRAMS = [
     slug: 'cnr',
     name: 'CNr',
     repo: 'https://github.com/nuncaeslupus/cnr',
+    // Fixed-name copy of the installer that every release carries, so this
+    // link always downloads the latest version.
+    asset: 'CNr-instalador.exe',
     img: 'cnr-demo.gif',
     imgW: 250,
     imgH: 232,

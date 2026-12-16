@@ -50,7 +50,7 @@ export const T = {
       ],
       [
         '¿Envía datos fuera de la farmacia?',
-        'No. Habla solo con el servidor SQL de la farmacia y no se conecta a internet.',
+        'No. Solo habla con el servidor SQL de la farmacia. A internet solo se conecta para comprobar en GitHub si hay una versión nueva, y eso se puede desactivar.',
       ],
     ],
   },
@@ -86,7 +86,7 @@ export const T = {
       ],
       [
         'Envia dades fora de la farmàcia?',
-        'No. Només parla amb el servidor SQL de la farmàcia i no es connecta a internet.',
+        'No. Només parla amb el servidor SQL de la farmàcia. A internet només s’hi connecta per comprovar a GitHub si hi ha una versió nova, i això es pot desactivar.',
       ],
     ],
   },
@@ -122,7 +122,7 @@ export const T = {
       ],
       [
         'Daturik bidaltzen du farmaziatik kanpora?',
-        'Ez. Farmaziako SQL zerbitzariarekin bakarrik hitz egiten du, eta ez da internetera konektatzen.',
+        'Ez. Farmaziako SQL zerbitzariarekin bakarrik hitz egiten du. Internetera bertsio berririk dagoen GitHuben egiaztatzeko bakarrik konektatzen da, eta hori desaktiba daiteke.',
       ],
     ],
   },
@@ -158,7 +158,7 @@ export const T = {
       ],
       [
         'Envía datos fóra da farmacia?',
-        'Non. Fala só co servidor SQL da farmacia e non se conecta a internet.',
+        'Non. Só fala co servidor SQL da farmacia. A internet só se conecta para comprobar en GitHub se hai unha versión nova, e iso pódese desactivar.',
       ],
     ],
   },

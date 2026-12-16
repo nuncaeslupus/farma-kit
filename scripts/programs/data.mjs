@@ -38,7 +38,7 @@ export const T = {
     faq: [
       [
         'Windows dice que ha protegido el equipo. ¿Es seguro?',
-        'El instalador no está firmado con un certificado de pago, y por eso Windows SmartScreen lo avisa. Pulsa «Más información» y luego «Ejecutar de todas formas». El código de cada programa es público en GitHub.',
+        'El instalador no está firmado con un certificado de pago, y por eso Windows SmartScreen lo avisa. Pulsa «Más información» y luego «Ejecutar de todas formas». Descárgalo solo desde este botón: cada versión publica en GitHub su código y la huella SHA-256 del instalador.',
       ],
       [
         '¿Hay que configurar algo?',
@@ -74,7 +74,7 @@ export const T = {
     faq: [
       [
         'Windows diu que ha protegit l’equip. És segur?',
-        'L’instal·lador no està signat amb un certificat de pagament, i per això Windows SmartScreen n’avisa. Prem «Més informació» i després «Executa igualment». El codi de cada programa és públic a GitHub.',
+        'L’instal·lador no està signat amb un certificat de pagament, i per això Windows SmartScreen n’avisa. Prem «Més informació» i després «Executa igualment». Descarrega’l només des d’aquest botó: cada versió publica a GitHub el seu codi i l’empremta SHA-256 de l’instal·lador.',
       ],
       [
         'Cal configurar res?',
@@ -110,7 +110,7 @@ export const T = {
     faq: [
       [
         'Windowsek ordenagailua babestu duela dio. Segurua da?',
-        'Instalatzailea ez dago ordainpeko ziurtagiri batekin sinatuta, eta horregatik ohartarazten du Windows SmartScreenek. Sakatu «Informazio gehiago» eta, ondoren, «Exekutatu hala ere». Programa bakoitzaren kodea publikoa da GitHuben.',
+        'Instalatzailea ez dago ordainpeko ziurtagiri batekin sinatuta, eta horregatik ohartarazten du Windows SmartScreenek. Sakatu «Informazio gehiago» eta, ondoren, «Exekutatu hala ere». Deskargatu botoi honetatik bakarrik: bertsio bakoitzak bere kodea eta instalatzailearen SHA-256 hatz-marka argitaratzen ditu GitHuben.',
       ],
       [
         'Ezer konfiguratu behar da?',
@@ -146,7 +146,7 @@ export const T = {
     faq: [
       [
         'Windows di que protexeu o equipo. É seguro?',
-        'O instalador non está asinado cun certificado de pago, e por iso Windows SmartScreen avisa. Preme «Máis información» e logo «Executar de todos os xeitos». O código de cada programa é público en GitHub.',
+        'O instalador non está asinado cun certificado de pago, e por iso Windows SmartScreen avisa. Preme «Máis información» e logo «Executar de todos os xeitos». Descárgao só desde este botón: cada versión publica en GitHub o seu código e a pegada SHA-256 do instalador.',
       ],
       [
         'Hai que configurar algo?',

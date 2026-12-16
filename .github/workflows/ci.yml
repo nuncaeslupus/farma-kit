@@ -21,5 +21,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       # The scanner and program pages are generated and committed: fail if stale.
-      - run: npm run gen:scanners && npm run gen:programs && git diff --exit-code
+      - run: npm run gen:scanners && npm run gen:programs && git diff --exit-code && test -z "$(git status --porcelain)"
       - run: npm run build

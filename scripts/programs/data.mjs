@@ -13,7 +13,7 @@ export const PROGRAMS = [
     repo: 'https://github.com/nuncaeslupus/cnr',
     img: 'cnr-demo.gif',
     imgW: 250,
-    imgH: 213,
+    imgH: 232,
   },
 ];
 

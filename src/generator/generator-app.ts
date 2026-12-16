@@ -1235,7 +1235,7 @@ export class GeneratorApp extends LitElement {
           // language even after an in-place switch (no re-render — see faqHref).
           homeHref: './',
           // Relative too (the tool URL always ends in a slash), for the same reason.
-          nav: { couponsHref: './', scannersHref: 'lectores/', active: 'coupons' },
+          nav: { couponsHref: './', scannersHref: 'lectores/', programsHref: 'programas/', active: 'coupons' },
         })}
         <header>
           <div class="brand">

@@ -16,6 +16,8 @@ const BASE = import.meta.env.BASE_URL;
 export const toolHref = (l: Lang | string): string => (l === 'es' ? BASE : `${BASE}${l}/`);
 /** Scanner-section index for a language. */
 export const scannersHref = (l: Lang | string): string => `${toolHref(l)}lectores/`;
+/** Programs-section page for a language. */
+export const programsHref = (l: Lang | string): string => `${toolHref(l)}programas/`;
 
 // Footer contact, standalone (the tool's Contact uses its form; here it's a
 // plain mail). Email kept obfuscated like the app.
@@ -31,7 +33,7 @@ export function mountStaticPage(opts: {
   lang: Lang;
   langHref: (lang: string) => string;
   faqHref: string;
-  active: 'coupons' | 'scanners';
+  active: 'coupons' | 'scanners' | 'programs';
 }): void {
   const { lang } = opts;
   applyStoredTheme();
@@ -73,7 +75,12 @@ export function mountStaticPage(opts: {
   const bottom = document.getElementById('faqBottom');
   // Absolute links (not ../) so they hold even without a trailing slash; these
   // pages never switch language in place, so there's no staleness to handle.
-  const nav = { couponsHref: toolHref(lang), scannersHref: scannersHref(lang), active: opts.active };
+  const nav = {
+    couponsHref: toolHref(lang),
+    scannersHref: scannersHref(lang),
+    programsHref: programsHref(lang),
+    active: opts.active,
+  };
   if (top) render(headerTemplate({ langHref: opts.langHref, homeHref: toolHref(lang), nav }), top);
   if (bottom) render(footerTemplate({ onShare, onContact, faqHref: opts.faqHref }), bottom);
 

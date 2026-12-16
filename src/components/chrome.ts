@@ -18,7 +18,12 @@ export function headerTemplate(opts: {
   homeHref: string;
   /** Site sections menu. Hrefs are passed in (the tool uses relative ones so
    * they follow an in-place language switch; static pages use absolute). */
-  nav: { couponsHref: string; scannersHref: string; active: 'coupons' | 'scanners' };
+  nav: {
+    couponsHref: string;
+    scannersHref: string;
+    programsHref: string;
+    active: 'coupons' | 'scanners' | 'programs';
+  };
 }): TemplateResult {
   const cur = (s: string) => (opts.nav.active === s ? 'page' : undefined);
   return html`
@@ -37,6 +42,7 @@ export function headerTemplate(opts: {
       <nav class="site-nav" aria-label="FarmaKit">
         <a href="${opts.nav.couponsHref}" aria-current=${ifDefined(cur('coupons'))} data-i18n="navCoupons">Hojas de cupones</a>
         <a href="${opts.nav.scannersHref}" aria-current=${ifDefined(cur('scanners'))} data-i18n="navScanners">Lectores de códigos</a>
+        <a href="${opts.nav.programsHref}" aria-current=${ifDefined(cur('programs'))} data-i18n="navPrograms">Programas</a>
       </nav>
       <div class="util-controls">
         <div class="seg" role="group" aria-label="Idioma">

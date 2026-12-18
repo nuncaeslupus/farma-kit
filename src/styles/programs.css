@@ -1,9 +1,7 @@
 /* Programs section (programas/): one card per Windows program. */
 .progCard {
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 24px;
-  align-items: start;
+  gap: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -14,9 +12,6 @@
   display: block;
   width: 100%;
   height: auto;
-  /* a Windows screen capture: keep it on white in both themes */
-  background: #fff;
-  border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 .faqMain .progCard-name {
@@ -70,12 +65,4 @@
 .faqMain a.progLink {
   color: var(--accent-ink);
   font-weight: 600;
-}
-@media (max-width: 640px) {
-  .progCard {
-    grid-template-columns: 1fr;
-  }
-  .progCard-img {
-    max-width: 250px;
-  }
 }

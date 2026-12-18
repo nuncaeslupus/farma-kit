@@ -15,8 +15,8 @@ export const PROGRAMS = [
     // link always downloads the latest version.
     asset: 'CNr-instalador.exe',
     img: 'cnr-demo.gif',
-    imgW: 250,
-    imgH: 232,
+    imgW: 800,
+    imgH: 450,
   },
 ];
 

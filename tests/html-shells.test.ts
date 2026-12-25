@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { SHELLS } from './shells';
 
 // The per-language HTML shells are hand-maintained copies (unlike the generated
 // scanner pages). This guards against a <head> change (CSP, meta, preload,
@@ -49,11 +50,16 @@ describe('per-language HTML shells', () => {
     });
   }
 
-  test('every shell carries the Content-Security-Policy meta', () => {
-    for (const file of Object.values(GROUPS).flat()) {
+  test('every page, generated ones included, carries the same Content-Security-Policy', () => {
+    expect(SHELLS.length).toBeGreaterThanOrEqual(24);
+    const policies = new Set<string>();
+    for (const file of SHELLS) {
       const html = readFileSync(resolve(__dirname, '..', file), 'utf8');
       const { document } = new JSDOM(html).window;
-      expect(document.head.querySelector('meta[http-equiv="Content-Security-Policy"]'), file).not.toBeNull();
+      const csp = document.head.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content');
+      expect(csp, file).toContain("script-src 'self';");
+      policies.add(csp!);
     }
+    expect([...policies]).toHaveLength(1);
   });
 });

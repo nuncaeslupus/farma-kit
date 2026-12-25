@@ -49,7 +49,7 @@ merge-policy = "after-ci-and-review"
 # not named here is enforced by nobody. `"none"` records that this repo has no
 # gate; empty means nobody has decided yet, and `/init` says so until someone does.
 #   host-gate = "make lint test evidence"
-host-gate = "npm run typecheck && npm test && npm run gen:scanners && git diff --exit-code && npm run build"
+host-gate = "npm run typecheck && npm test && npm run check:gen && npm run build"
 
 # The fast, change-scoped slice of the gate above: lint/typecheck the changed
 # files, run the tests the change selects. `open_task_pr.sh <task> --preflight`

@@ -4,6 +4,12 @@ export const SITE = 'https://nuncaeslupus.github.io/farma-kit/';
 const OG_LOCALE = { es: 'es_ES', ca: 'ca_ES', eu: 'eu_ES', gl: 'gl_ES' };
 const OG_IMAGE = { es: 'og-card.png', ca: 'og-card-ca.png', eu: 'og-card-eu.png', gl: 'og-card-gl.png' };
 
+// Same policy as the hand-written shells (why each part: index.html). GitHub Pages
+// cannot set headers, so the meta is the only CSP. tests/html-shells.test.ts fails
+// if any page's policy differs.
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
 export const esc = (str) =>
   String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -17,6 +23,7 @@ export function head({ generator, langs, lang, title, desc, path, alternates, js
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="${CSP}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/space-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -36,6 +43,7 @@ ${alt}
     <meta name="twitter:card" content="summary_large_image" />${
       jsonLd
         ? `\n    <script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)
+            .replace(/</g, '\\u003c') // data must never close the script element
             .split('\n')
             .map((l) => `      ${l}`)
             .join('\n')}\n    </script>`

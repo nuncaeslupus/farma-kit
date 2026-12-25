@@ -11,7 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:scanners": "node scripts/gen-scanners.mjs",
-    "gen:programs": "node scripts/gen-programs.mjs"
+    "gen:programs": "node scripts/gen-programs.mjs",
+    "gen:sitemap": "node scripts/gen-sitemap.mjs",
+    "gen": "npm run gen:scanners && npm run gen:programs && npm run gen:sitemap",
+    "check:gen": "npm run gen && git diff --exit-code && test -z \"$(git status --porcelain)\"",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -19,6 +23,7 @@
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.5",
     "bwip-js": "^4.11.4",
     "jsdom": "^29.1.1",

@@ -31,3 +31,7 @@ tmp/*-notes.md
 tmp/.arsenal-sessions/
 
 __pycache__/
+
+# Playwright
+test-results
+playwright-report

@@ -24,6 +24,9 @@ function scannerInputs(): Record<string, string> {
 export default defineConfig({
   base: '/farma-kit/',
   build: {
+    // Vite 5's default, pinned: newer Vite versions drop Chrome 109, the last one
+    // for Windows 7/8.1, which a pharmacy counter may still run.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     rollupOptions: {
       // One HTML shell per language (index.html + {ca,eu,gl}/index.html) so
       // Google can index each version at its own URL instead of the single

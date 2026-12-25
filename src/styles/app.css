@@ -897,6 +897,21 @@ select[aria-invalid='true']:focus {
   margin-top: 14px;
   flex-wrap: wrap;
 }
+.adjust {
+  margin-top: 14px;
+}
+.adjust-body {
+  padding: 2px 16px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.adjust-body p {
+  margin: 0 0 12px;
+}
+.adjust-body .btn-ghost {
+  margin-top: 14px;
+}
 .print-hint {
   margin: 10px 2px 0;
   font-size: 13px;

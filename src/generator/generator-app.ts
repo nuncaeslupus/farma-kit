@@ -5,7 +5,7 @@ import { COLEGIOS } from '../lib/colegios';
 import { I18N, applyLang, type Lang } from '../lib/i18n';
 import { slug, validateTemplate, type Template } from '../lib/template';
 import {
-  CP2PROV, titleCase, VAL, MANY_SHEETS, isStaleMonth, langFromPath, pageRangeExceeds, escapeHtml,
+  CP2PROV, titleCase, VAL, MANY_SHEETS, isStaleMonth, parseOffset, langFromPath, pageRangeExceeds, escapeHtml,
 } from '../lib/validation';
 import { applyStoredTheme, toggleTheme } from '../lib/theme';
 
@@ -20,6 +20,7 @@ const REQUEST_EMAIL = atob('ZmFybWFraXRzdXBwb3J0QGdtYWlsLmNvbQ==');
 const MAIL_TAG = '[farma-kit]';
 const RKEY = 'cupons_remember';
 const COLEGI_KEY = 'cupons_colegi'; // remembered independently of Recorda'm
+const OFFSET_KEY = 'cupons_offset'; // printer correction in mm: about the printer, not the person
 const PBKEY = 'cupons_privacybar_hidden';
 
 /* Hand the mailto to the OS/webmail handler in a new tab: a same-tab mailto
@@ -103,6 +104,7 @@ export class GeneratorApp extends LitElement {
     this.wireRemember();
     this.defaultMonth();
     this.syncMonthHint();
+    this.wireOffset();
     this.wireGenerate();
     // buildColegis() rendered the picker AFTER the early applyLang above, and its
     // "not available"/"request" labels carry Catalan defaults — translate the list
@@ -1029,6 +1031,35 @@ export class GeneratorApp extends LitElement {
     }
   }
 
+  // ---------- printer offset ----------
+  private offset() {
+    return { right: parseOffset(this.i('offRight').value), down: parseOffset(this.i('offDown').value) };
+  }
+  private wireOffset() {
+    const show = (o: { right: number; down: number }) => {
+      this.i('offRight').value = String(o.right);
+      this.i('offDown').value = String(o.down);
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(OFFSET_KEY) ?? 'null') as Record<string, unknown> | null;
+      if (saved) show({ right: parseOffset(saved.right), down: parseOffset(saved.down) });
+    } catch {
+      /* ignore */
+    }
+    // A forgotten correction moves everything printed, so never leave it folded away.
+    const { right, down } = this.offset();
+    if (right || down) this.querySelector<HTMLDetailsElement>('#adjust')!.open = true;
+    for (const id of ['offRight', 'offDown'])
+      this.i(id).addEventListener('change', () => {
+        show(this.offset()); // what will really be applied, clamped and rounded
+        try {
+          localStorage.setItem(OFFSET_KEY, JSON.stringify(this.offset()));
+        } catch {
+          /* ignore */
+        }
+      });
+  }
+
   // ---------- generate ----------
   private wireGenerate() {
     (this.q('#form') as HTMLFormElement).addEventListener('submit', (e) => {
@@ -1067,7 +1098,8 @@ export class GeneratorApp extends LitElement {
       void this.generate();
     });
   }
-  private async generate() {
+  /** Build the filled sheets, or with `calibrate` the outline page for the printer offset. */
+  private async generate(calibrate = false) {
     if (!this.tpl) return;
     const tpl = this.tpl;
     const modal = this.q('#genModal');
@@ -1141,8 +1173,10 @@ export class GeneratorApp extends LitElement {
       bar.style.width = '70%';
       // Dynamic: pdf-lib + fontkit are ~700 KB of the bundle and are useless
       // until this click, so they load off the critical path (mobile LCP).
-      const { generatePdf } = await import('../lib/pdf/generate');
-      const bytes = await generatePdf(tpl, pages, null);
+      const { generatePdf, generateCalibration } = await import('../lib/pdf/generate');
+      const bytes = calibrate
+        ? await generateCalibration(tpl, this.offset())
+        : await generatePdf(tpl, pages, null, this.offset());
       // Release the previous document's blob: each run allocates a new one and the
       // browser holds it until revoked. Safe by now — an earlier tab has long since
       // loaded its copy, and revoking only invalidates the URL, not a loaded doc.
@@ -1374,6 +1408,21 @@ export class GeneratorApp extends LitElement {
             <button type="submit" form="form" class="btn" data-i18n="generar">Generar Document</button>
           </div>
           <p class="print-hint" data-i18n="printHint">Imprimeix al 100 % / mida real.</p>
+
+          <details class="instr adjust" id="adjust">
+            <summary>
+              <span data-i18n="adjTitle">Ajustar la posició de la impressió</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+            </summary>
+            <div class="adjust-body">
+              <p data-i18n="adjHelp"></p>
+              <div class="two-up">
+                <div class="field"><label for="offRight" data-i18n="adjRight">Cap a la dreta (mm)</label><input id="offRight" type="text" inputmode="text" maxlength="5" class="numr" value="0" /></div>
+                <div class="field"><label for="offDown" data-i18n="adjDown">Cap avall (mm)</label><input id="offDown" type="text" inputmode="text" maxlength="5" class="numr" value="0" /></div>
+              </div>
+              <button type="button" class="btn-ghost" id="calBtn" data-i18n="adjBtn" @click=${() => this.generate(true)}>Generar pàgina de prova</button>
+            </div>
+          </details>
         </div>
 
         ${footerTemplate({

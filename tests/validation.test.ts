@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { CP2PROV, titleCase, isNif, VAL, langFromPath, pageRangeExceeds, isStaleMonth, escapeHtml } from '../src/lib/validation';
+import { CP2PROV, titleCase, isNif, VAL, langFromPath, pageRangeExceeds, isStaleMonth, parseOffset, escapeHtml } from '../src/lib/validation';
 
 // The path is the ONLY language signal (/ = es, /ca/, /eu/, /gl/ the others) —
 // there is no stored preference or navigator.language detection anymore: both
@@ -210,6 +210,15 @@ describe('pageRangeExceeds', () => {
   test('respects other cell counts', () => {
     expect(pageRangeExceeds(1, 99, 2)).toBe(false);
     expect(pageRangeExceeds(1, 100, 2)).toBe(true);
+  });
+});
+
+describe('parseOffset', () => {
+  test.each([
+    ['0,7', 0.7], ['-1.2', -1.2], ['−1', -1], ['1.26', 1.3], ['9', 5], ['-9', -5],
+    ['', 0], ['abc', 0], ['-0', 0], [null, 0], ['1e999', 0],
+  ])('%p -> %p', (input, expected) => {
+    expect(parseOffset(input)).toBe(expected);
   });
 });
 

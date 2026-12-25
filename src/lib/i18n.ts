@@ -100,7 +100,8 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     warnPast: (mes: string) =>
       'Hi ha pàgines per al mes <strong>' +
       mes +
-      '</strong>, d’un any ja passat. És correcte?',
+      '</strong>, un mes ja passat. És correcte?',
+    warnMany: (n: string) => `Generaràs <strong>${n}</strong> fulls. És correcte?`,
     pages_fmt: (a: string, b: string, n: string) =>
       'Del full ' + a + ' al ' + b + ' <span class="dim">· ' + n + ' fulls</span>',
     // Static about/FAQ section — lives pre-rendered in the HTML shells (outside
@@ -218,7 +219,8 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     warnPast: (mes: string) =>
       'Se están generando páginas para el mes <strong>' +
       mes +
-      '</strong>, de un año ya pasado. ¿Es correcto?',
+      '</strong>, un mes ya pasado. ¿Es correcto?',
+    warnMany: (n: string) => `Vas a generar <strong>${n}</strong> hojas. ¿Es correcto?`,
     pages_fmt: (a: string, b: string, n: string) =>
       'De la hoja ' + a + ' a la ' + b + ' <span class="dim">· ' + n + ' hojas</span>',
     // See the note on the Catalan seo* block.
@@ -333,7 +335,8 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     warnPast: (mes: string) =>
       '<strong>' +
       mes +
-      '</strong> hilabeterako orrialdeak sortzen ari dira, iragandako urte batekoa. Zuzena da?',
+      '</strong> hilabeterako orrialdeak sortzen ari dira, jada igarotako hilabete baterako. Zuzena da?',
+    warnMany: (n: string) => `<strong>${n}</strong> orri sortuko dituzu. Zuzena da?`,
     pages_fmt: (a: string, b: string, n: string) =>
       a + '. orritik ' + b + '. orrira <span class="dim">· ' + n + ' orri</span>',
     seoTitle: 'Ohiko galderak',
@@ -447,7 +450,8 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     warnPast: (mes: string) =>
       'Estanse a xerar páxinas para o mes <strong>' +
       mes +
-      '</strong>, dun ano xa pasado. É correcto?',
+      '</strong>, un mes xa pasado. É correcto?',
+    warnMany: (n: string) => `Vas xerar <strong>${n}</strong> follas. É correcto?`,
     pages_fmt: (a: string, b: string, n: string) =>
       'Da folla ' + a + ' á ' + b + ' <span class="dim">· ' + n + ' follas</span>',
     seoTitle: 'Preguntas frecuentes',

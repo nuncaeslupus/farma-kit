@@ -164,7 +164,7 @@
         "halign": "left",
         "valign": "bottom"
       },
-      "sample": "08080  Barcelona"
+      "sample": "08080 Barcelona"
     },
     {
       "key": "province",

@@ -49,7 +49,7 @@ const full = {
   titular: 'PUIG, PERE',
   nif: '12345678Z',
   address: 'Carrer Major 1',
-  cpCity: '08001  Barcelona',
+  cpCity: '08001 Barcelona',
   province: 'BARCELONA',
 };
 
@@ -107,6 +107,19 @@ describe('values too long for their box', () => {
     const err = await generatePdf(tpl, [{ address: 'Carrer del Nom Molt Llarg '.repeat(40) }]).catch((e) => e);
     expect(err).toBeInstanceOf(TextTooLongError);
     expect(err.field).toBe('address');
+  });
+});
+
+describe('glyphs and cells', () => {
+  test('a glyph wider than its cell is refused', async () => {
+    const wide = structuredClone(tpl);
+    wide.fields.find((f) => f.key === 'up')!.style.size = 40;
+    await expect(generatePdf(wide, [{ up: '12345' }])).rejects.toBeInstanceOf(TextTooLongError);
+  });
+
+  test('a decomposed accent is composed before printing', async () => {
+    const [items] = await readBack(await generatePdf(tpl, [{ address: 'Carrer Mallorque\u0301s' }]));
+    expect(items.map((i) => i.str).join('')).toBe('Carrer Mallorqu\u00e9s');
   });
 });
 

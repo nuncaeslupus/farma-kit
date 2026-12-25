@@ -125,6 +125,21 @@ describe('titleCase', () => {
     ['ctra. N-II km 5', 'Ctra. N-II km 5'],
     ['Carles  III', 'Carles III'],
     ["l'Alcora", "L'Alcora"],
+    ["S'Agaró", "S'Agaró"],
+    ["Castell-Platja d'Aro", "Castell-Platja d'Aro"],
+    // …but a door letter, a digit token or a phone's automatic capital is no choice.
+    ['carrer major 12B', 'Carrer Major 12B'],
+    ['calle mayor 3 bajo B', 'Calle Mayor 3 Bajo B'],
+    ['carrer major, 5 1r A', 'Carrer Major, 5 1r A'],
+    ['CARRER MAJOR, 3r 2a', 'Carrer Major, 3r 2a'],
+    ['Carrer major 5', 'Carrer Major 5'],
+    ['Carrer de la pau 5', 'Carrer de la Pau 5'],
+    ['CARRER MAJOR,12', 'Carrer Major,12'],
+    ['avda. pio xii,3', 'Avda. Pio XII,3'],
+    ['CARRER JAUME I,12', 'Carrer Jaume I,12'],
+    ['CARRER JAUME I BAIXOS', 'Carrer Jaume I Baixos'],
+    ['CARRER PI I MARGALL 3', 'Carrer Pi i Margall 3'],
+    ['C/ MAJOR 5', 'C/ Major 5'],
   ])('titleCase(%p) -> %p', (input, expected) => {
     expect(titleCase(input)).toBe(expected);
   });

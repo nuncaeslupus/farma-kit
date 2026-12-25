@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 
-# A new push supersedes the running check of a PR; every commit on main is kept,
-# since the deploy waits for its result.
+# A new push supersedes the running check of a PR. On main a running check always
+# finishes, since the deploy waits for its result.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

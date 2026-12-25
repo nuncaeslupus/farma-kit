@@ -44,13 +44,17 @@ const capWord = (w: string): string =>
 // "DI" or "LI" are words far more often than numbers in a street name.
 const ROMAN = /^(?=[ivx])x{0,3}(ix|iv|v?i{0,3})$/;
 
+// What follows a street name rather than joining it: "Jaume I baixos", not "Pi i Margall".
+const FLOOR = /^(baixos|baix|bajos?|entl|esc|local|pis|piso|pral|àtic|ático)\b/i;
+
 const reCase = (raw: string, i: number, all: string[]): string => {
   if (/\d/.test(raw)) return raw; // "12B", "C-17", "3r": keep as typed
   const w = raw.toLowerCase();
   if (i > 0) {
     // "de", "la", "i"… stay lowercase, but only BETWEEN words: the "i" of
     // "Jaume I" or "Jaume I, 12" is a numeral, and the "a" of "Bloc A" a name.
-    if (PARTICLES.has(w) && /^\p{L}/u.test(all[i + 1] ?? '')) return w;
+    const next = all[i + 1] ?? '';
+    if (PARTICLES.has(w) && /^\p{L}/u.test(next) && !(w === 'i' && FLOOR.test(next))) return w;
     // Catalan/Galician elided article: "d'aro" → "d'Aro" (lowercase d, cap noun)
     if (/^[dl]['’]\p{L}/u.test(w)) return w[0] + capWord(w).slice(1);
   }
@@ -65,14 +69,24 @@ const reCase = (raw: string, i: number, all: string[]): string => {
 /**
  * Case a street or town for the stamp. Only input typed in ONE case is re-cased;
  * mixed case means the user already chose it ("Pius XII", "d’Espanya"), so it is
- * kept as typed apart from the first letter, which heads the name.
+ * kept as typed apart from the first letter, which heads the name. Door letters
+ * and tokens with digits ("12B", "1r A") say nothing about the case typed, and
+ * neither does the very first letter, which phones capitalise on their own.
  */
 export const titleCase = (s: string): string => {
-  const words = s.trim().split(/\s+/);
-  const joined = words.join(' ');
-  if (joined !== joined.toLowerCase() && joined !== joined.toUpperCase())
-    return joined.replace(/^\p{L}/u, (c) => c.toUpperCase());
-  return words.map(reCase).join(' ');
+  const text = s.trim().replace(/\s+/g, ' ');
+  const typed = text
+    .replace(/^\p{L}/u, (c) => (/^\p{L}*\p{Ll}/u.test(text) ? c.toLowerCase() : c))
+    .split(/[ ,]/)
+    .filter((w) => !/\d/.test(w) && /\p{L}{2}/u.test(w))
+    .join(' ');
+  if (typed !== typed.toLowerCase() && typed !== typed.toUpperCase())
+    return text.replace(/^\p{L}/u, (c) => c.toUpperCase());
+  // Split at spaces and at a comma with no space after it ("Major,12"); the odd
+  // items are those separators, put back as they were.
+  const parts = text.split(/( |,(?=\S))/);
+  const words = parts.filter((_, i) => i % 2 === 0);
+  return parts.map((p, i) => (i % 2 ? p : reCase(p, i / 2, words))).join('');
 };
 
 /** Escape text for interpolation into innerHTML (element text or a quoted attribute). */

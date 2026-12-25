@@ -63,7 +63,7 @@ export const FIELD_PRESETS: FieldPreset[] = [
   { key: 'titular', label: 'Titular', cells: 1, font: 'sans', sample: 'GARCÍA LÓPEZ, MARÍA' },
   { key: 'nif', label: 'NIF', cells: 1, font: 'sans', sample: '12345678Z' },
   { key: 'address', label: 'Address', cells: 1, font: 'sans', sample: 'Carrer Exemple, 12' },
-  { key: 'cpCity', label: 'CP City', cells: 1, font: 'sans', sample: '08001  Barcelona' },
+  { key: 'cpCity', label: 'CP City', cells: 1, font: 'sans', sample: '08001 Barcelona' },
   { key: 'province', label: 'Province', cells: 1, font: 'sans', sample: 'BARCELONA' },
 ];
 
@@ -73,6 +73,11 @@ export function defaultStyle(font: FontFamily = 'sans'): FieldStyle {
 
 /** National Code as printed on the sheet: six digits, optional check digit — 140663 or 140663.7. */
 export const CN_RE = /^\d{6}(\.\d)?$/;
+
+const FONTS: readonly unknown[] = ['mono', 'sans', 'serif'] satisfies FontFamily[];
+const HALIGNS: readonly unknown[] = ['left', 'center', 'right'] satisfies HAlign[];
+const VALIGNS: readonly unknown[] = ['top', 'middle', 'bottom', 'baseline'] satisfies VAlign[];
+const MAX_CELLS = 50; // far above any real comb; a bigger number is a typo
 
 export function isValidCn(cn: string): boolean {
   return CN_RE.test(cn);
@@ -122,7 +127,17 @@ export function validateTemplate(tpl: unknown): string[] {
     const bh = num(f.box?.h);
     if (!(bw > 0) || !(bh > 0)) errs.push(`Field "${at}": box must have positive width and height.`);
     if (!(num(f.style?.size) > 0)) errs.push(`Field "${at}": font size must be positive.`);
-    if (!(num(f.cells) >= 1)) errs.push(`Field "${at}": cells must be at least 1.`);
+    if (!Number.isInteger(f.cells) || f.cells < 1 || f.cells > MAX_CELLS)
+      errs.push(`Field "${at}": cells must be a whole number from 1 to ${MAX_CELLS}.`);
+    if (!Number.isFinite(f.box?.x) || !Number.isFinite(f.box?.y))
+      errs.push(`Field "${at}": box x and y must be numbers.`);
+    // Anything else here loads fine and then fails (or misprints) at draw time.
+    const st = (f.style ?? {}) as Partial<FieldStyle>;
+    if (!FONTS.includes(st.font)) errs.push(`Field "${at}": unknown font "${String(st.font)}".`);
+    if (!HALIGNS.includes(st.halign)) errs.push(`Field "${at}": unknown halign "${String(st.halign)}".`);
+    if (!VALIGNS.includes(st.valign)) errs.push(`Field "${at}": unknown valign "${String(st.valign)}".`);
+    if (typeof st.bold !== 'boolean' || typeof st.italic !== 'boolean')
+      errs.push(`Field "${at}": bold and italic must be true or false.`);
     // A box off the sheet simply never prints — always a mistake. Tolerate a
     // hair of float drift: coordinates come from dragging, so a box flush to the
     // edge can land on 595.2800000001 > 595.28 and — since a failed check blocks

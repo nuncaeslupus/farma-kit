@@ -72,7 +72,9 @@ export async function generatePdf(
       // so a field the caller omitted — the stamp data when the user did not ask
       // for it — would print a stranger's name, NIF and address onto a real
       // official sheet. Callers wanting samples pass them in; the editor does.
-      const value = pageData[f.key] ?? '';
+      // NFC: a decomposed accent (e + U+0301, common in text pasted from a Mac)
+      // passes the glyph check but pdf-lib does not position combining marks.
+      const value = (pageData[f.key] ?? '').normalize('NFC');
       assertPrintable(font, f.key, value);
       drawField(page, tpl.sheet.h, font, f, value);
     }
@@ -129,6 +131,8 @@ function drawMultiCellField(
     if (str === '') continue;
     const cellX = f.box.x + i * cellW;
     const tw = font.widthOfTextAtSize(str, size);
+    // A glyph wider than its cell would print into the neighbouring one.
+    if (tw > cellW + 0.01) throw new TextTooLongError(f.key);
     let x = cellX;
     if (f.style.halign === 'center') x = cellX + (cellW - tw) / 2;
     else if (f.style.halign === 'right') x = cellX + cellW - tw;

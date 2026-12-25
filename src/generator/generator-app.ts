@@ -4,7 +4,9 @@ import { headerTemplate, footerTemplate } from '../components/chrome';
 import { COLEGIOS } from '../lib/colegios';
 import { I18N, applyLang, type Lang } from '../lib/i18n';
 import { slug, validateTemplate, type Template } from '../lib/template';
-import { CP2PROV, titleCase, VAL, langFromPath, pageRangeExceeds, escapeHtml } from '../lib/validation';
+import {
+  CP2PROV, titleCase, VAL, MANY_SHEETS, isStaleMonth, langFromPath, pageRangeExceeds, escapeHtml,
+} from '../lib/validation';
 import { applyStoredTheme, toggleTheme } from '../lib/theme';
 
 /* Base64 only to keep the address out of the bundle and the public repo as a
@@ -60,6 +62,7 @@ export class GeneratorApp extends LitElement {
   private autoMonth = ''; // the month defaultMonth() chose, which must not trigger the 'month ahead' warning
   private pdfUrl: string | null = null; // last generated blob URL, revoked on the next run
   private cpCitiesP: Promise<Record<string, string[]>> | null = null; // memoized postal fetch
+  private lastCities: string[] = []; // towns of the last known postal code, to spot a stale one
   private shareTimer?: ReturnType<typeof setTimeout>; // clears the "copied" flash on the share button
   private genOpener: HTMLElement | null = null; // focus to restore once the generation modal closes
   private warnOpener: HTMLElement | null = null; // focus to restore if the pre-generate warning is cancelled
@@ -170,6 +173,7 @@ export class GeneratorApp extends LitElement {
         this.syncMonthHint(); // the month example is language-dependent
         this.setLangButtons();
         this.updatePages();
+        this.relabelErrors();
       }),
     );
     // Keep back/forward honest: the toggle uses pushState, so navigating history
@@ -185,6 +189,7 @@ export class GeneratorApp extends LitElement {
     this.syncMonthHint();
     this.setLangButtons();
     this.updatePages();
+    this.relabelErrors();
   };
   private wireTheme() {
     this.q('#themeBtn').addEventListener('click', () => {
@@ -758,18 +763,37 @@ export class GeneratorApp extends LitElement {
     // Rewrite unconditionally: an unknown CP must clear the previous CP's
     // suggestions, not leave them on offer.
     this.q('#pobles').innerHTML = (cities ?? []).map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+    const previous = this.lastCities;
+    if (cities?.length) this.lastCities = cities;
     if (!fillField) return;
     if (!cities || !cities.length) return; // unknown CP: we know nothing, leave the field alone
     const pob = this.i('poblacio');
     // A city left over from a previous CP is stale: it would print a wrong
     // address, and because <datalist> filters its options by the field's text,
-    // it also hides every suggestion for the new CP. Only drop it when this CP
-    // is known and cannot have it.
-    if (pob.value && !cities.includes(pob.value)) pob.value = '';
+    // it also hides every suggestion for the new CP. Only drop it when it is one
+    // of the previous CP's towns and this CP cannot have it: the list is by
+    // municipality, so a locality typed by hand (S'Agaró) is in no list at all.
+    const has = (list: string[]) => list.some((c) => norm(c) === norm(pob.value.trim()));
+    if (pob.value && has(previous) && !has(cities)) pob.value = '';
     if (!pob.value && cities.length === 1) pob.value = cities[0];
   }
 
   // ---------- validation ----------
+  /** Show a field error, remembering its key so a language switch can redo it. */
+  private showErr(field: string, key: string, arg?: string) {
+    const el = this.q('#err-' + field);
+    el.dataset.msg = key;
+    el.dataset.arg = arg ?? '';
+    el.style.display = 'block';
+    this.renderErr(el);
+  }
+  private renderErr(el: HTMLElement) {
+    const msg = I18N[this.uiLang][el.dataset.msg!];
+    el.textContent = typeof msg === 'function' ? (msg as (a: string) => string)(el.dataset.arg!) : (msg as string);
+  }
+  private relabelErrors() {
+    this.querySelectorAll<HTMLElement>('.field-err[data-msg]').forEach((el) => this.renderErr(el));
+  }
   private wireValidation() {
     Object.keys(VAL).forEach((key) => {
       const el = this.i(key);
@@ -810,8 +834,7 @@ export class GeneratorApp extends LitElement {
     if (!ok && (forceShow || el.dataset.touched)) {
       el.setAttribute('aria-invalid', 'true');
       el.setAttribute('aria-describedby', 'err-' + key);
-      errEl.textContent = I18N[this.uiLang][msg!] as string;
-      errEl.style.display = 'block';
+      this.showErr(key, msg!);
       return false;
     }
     el.removeAttribute('aria-invalid');
@@ -825,9 +848,7 @@ export class GeneratorApp extends LitElement {
       const btn = this.q('#colegiBtn');
       btn.setAttribute('aria-invalid', 'true');
       btn.setAttribute('aria-describedby', 'err-colegi');
-      const err = this.q('#err-colegi');
-      err.textContent = I18N[this.uiLang].errColegi as string;
-      err.style.display = 'block';
+      this.showErr('colegi', 'errColegi');
     }
     return ok;
   }
@@ -909,6 +930,11 @@ export class GeneratorApp extends LitElement {
     return prep + name + ' de ' + y;
   }
   private computeWarning(): string | null {
+    const count = parseInt(this.i('num').value, 10) || 0;
+    const many = I18N[this.uiLang].warnMany as (n: string) => string;
+    return [this.monthWarning(), count > MANY_SHEETS ? many(String(count)) : null].filter(Boolean).join('<br><br>') || null;
+  }
+  private monthWarning(): string | null {
     const mv = this.i('mes').value;
     if (!mv) return null;
     const [sy, smRaw] = mv.split('-').map(Number);
@@ -922,7 +948,7 @@ export class GeneratorApp extends LitElement {
     const lastDay = new Date(cy, cm + 1, 0).getDate();
     const nearEnd = now.getDate() >= lastDay - 2;
     const t = I18N[this.uiLang];
-    if (sy < cy) return (t.warnPast as (m: string) => string)(this.mesPhrase(sy, sm));
+    if (isStaleMonth(sel, cur)) return (t.warnPast as (m: string) => string)(this.mesPhrase(sy, sm));
     if (sel > cur && mv !== this.autoMonth) return (t.warnAhead as (m: string) => string)(this.mesPhrase(sy, sm));
     if (sel === cur && full === 1 && nearEnd)
       return (t.warnCurrent as (m: string) => string)(this.mesPhrase(cy, cm));
@@ -1020,9 +1046,7 @@ export class GeneratorApp extends LitElement {
         const count = Math.max(1, parseInt(this.i('num').value, 10) || 1);
         if (pageRangeExceeds(start, count, pageField.cells)) {
           const max = String(10 ** pageField.cells - 1);
-          const err = this.q('#err-num');
-          err.textContent = (I18N[this.uiLang].errRange as (max: string) => string)(max);
-          err.style.display = 'block';
+          this.showErr('num', 'errRange', max);
           const num = this.i('num');
           num.dataset.touched = '1';
           num.setAttribute('aria-invalid', 'true');
@@ -1091,18 +1115,16 @@ export class GeneratorApp extends LitElement {
             if (segell) base.address = titleCase(v('adreca'));
             break;
           case 'cpCity':
-            if (segell) base.cpCity = `${v('cp')}  ${titleCase(v('poblacio'))}`;
+            if (segell) base.cpCity = `${v('cp')} ${titleCase(v('poblacio'))}`;
             break;
           case 'province':
             if (segell) base.province = v('provincia').toUpperCase();
             break;
-          default: {
+          default:
             // The template model is open (custom keys), but this form only has the
-            // preset inputs — querySelector must not throw on a digit-leading key
-            // nor .value on a null. An unknown field prints blank, not a crash.
-            const el = this.querySelector<HTMLInputElement>('#' + CSS.escape(f.key));
-            base[f.key] = el ? el.value.trim() : '';
-          }
+            // preset inputs, so an unknown field prints blank. Never look the key up
+            // in the DOM: one named like an existing id would print that control.
+            base[f.key] = '';
         }
       }
 

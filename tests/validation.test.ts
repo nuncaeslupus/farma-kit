@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { CP2PROV, titleCase, isNif, VAL, langFromPath, pageRangeExceeds, escapeHtml } from '../src/lib/validation';
+import { CP2PROV, titleCase, isNif, VAL, langFromPath, pageRangeExceeds, isStaleMonth, escapeHtml } from '../src/lib/validation';
 
 // The path is the ONLY language signal (/ = es, /ca/, /eu/, /gl/ the others) —
 // there is no stored preference or navigator.language detection anymore: both
@@ -45,6 +45,16 @@ describe('isNif (DNI/NIE checksum)', () => {
     ['K1234567L', true], // K/L/M prefixes: check letter over the 7 digits
     ['M1234567L', true],
     ['K1234567A', false],
+    ['A58818501', true], // entity, digit control
+    ['A58818502', false],
+    ['Q2826000H', true], // public body, letter control (AEAT's own)
+    ['Q28260008', false], // right digit, but Q takes the letter
+    ['E12345674', true], // comunidad de bienes: digit control only
+    ['E1234567D', false],
+    ['J12345674', true], // other types: either form
+    ['J1234567D', true],
+    ['E12345678', false],
+    ['I12345674', false], // not an entity letter
     ['Z1234567', false], // missing check letter
     ['ABC', false],
     ['', false],
@@ -93,6 +103,28 @@ describe('titleCase', () => {
     ['a coruña', 'A Coruña'], // leading Galician article — stays capitalized
     ['o barco de valdeorras', 'O Barco de Valdeorras'],
     ['', ''],
+    // Numerals, road names and tokens with digits survive the re-casing.
+    ['AVINGUDA PIUS XII', 'Avinguda Pius XII'],
+    ['avinguda pius xii', 'Avinguda Pius XII'],
+    ['CARRER JAUME I', 'Carrer Jaume I'],
+    ['CARRER JAUME I, 12', 'Carrer Jaume I, 12'],
+    ['CARRER JAUME I 12', 'Carrer Jaume I 12'],
+    ['CTRA. N-II KM 5', 'Ctra. N-II Km 5'],
+    ['CTRA. C-17 KM 5', 'Ctra. C-17 Km 5'],
+    ['CARRER MAJOR 12B', 'Carrer Major 12B'],
+    ['CARRER MAJOR S/N', 'Carrer Major S/N'],
+    ['carrer del vi', 'Carrer del Vi'], // wine, not six
+    ['VIC', 'Vic'],
+    ['CARRER MIL', 'Carrer Mil'],
+    // Typographic apostrophe, what phones type.
+    ['PLAÇA D’ESPANYA', 'Plaça d’Espanya'],
+    ['l’hospitalet', 'L’Hospitalet'],
+    // Mixed case is the user's own choice: kept, first letter aside.
+    ['Avinguda Pius XII', 'Avinguda Pius XII'],
+    ['Plaça d’Espanya', 'Plaça d’Espanya'],
+    ['ctra. N-II km 5', 'Ctra. N-II km 5'],
+    ['Carles  III', 'Carles III'],
+    ["l'Alcora", "L'Alcora"],
   ])('titleCase(%p) -> %p', (input, expected) => {
     expect(titleCase(input)).toBe(expected);
   });
@@ -163,6 +195,16 @@ describe('pageRangeExceeds', () => {
   test('respects other cell counts', () => {
     expect(pageRangeExceeds(1, 99, 2)).toBe(false);
     expect(pageRangeExceeds(1, 100, 2)).toBe(true);
+  });
+});
+
+describe('isStaleMonth', () => {
+  const at = (y: number, m: number) => y * 12 + m - 1;
+  test('last month is normal, also across the year end; older ones are not', () => {
+    expect(isStaleMonth(at(2026, 12), at(2027, 1))).toBe(false);
+    expect(isStaleMonth(at(2026, 6), at(2026, 7))).toBe(false);
+    expect(isStaleMonth(at(2026, 5), at(2026, 7))).toBe(true);
+    expect(isStaleMonth(at(2026, 8), at(2026, 7))).toBe(false);
   });
 });
 

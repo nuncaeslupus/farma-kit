@@ -162,6 +162,25 @@ describe('validateTemplate', () => {
     expect(validateTemplate(t).join(' ')).toMatch(/no fields/);
   });
 
+  // Values that load fine but the PDF code cannot draw.
+  test.each<[string, (f: any) => void, RegExp]>([
+    ['fractional cells', (f) => (f.cells = 2.5), /cells must be a whole number/],
+    ['zero cells', (f) => (f.cells = 0), /cells must be a whole number/],
+    ['absurd cells', (f) => (f.cells = 5000), /cells must be a whole number/],
+    ['cells as text', (f) => (f.cells = '5'), /cells must be a whole number/],
+    ['unknown font', (f) => (f.style.font = 'comic'), /unknown font "comic"/],
+    ['unknown halign', (f) => (f.style.halign = 'justify'), /unknown halign/],
+    ['unknown valign', (f) => (f.style.valign = 'centre'), /unknown valign/],
+    ['bold as text', (f) => (f.style.bold = 'yes'), /bold and italic/],
+    ['x as text', (f) => (f.box.x = 'abc'), /x and y must be numbers/],
+    ['missing y', (f) => delete f.box.y, /x and y must be numbers/],
+    ['missing style', (f) => delete f.style, /unknown font/],
+  ])('%s is reported', (_label, breakIt, message) => {
+    const t = ok();
+    breakIt(t.fields[0]);
+    expect(validateTemplate(t).join(' ')).toMatch(message);
+  });
+
   test('the shipped catalunya.json is valid', () => {
     // Guards the real template that drives printing — a bad edit fails CI.
     expect(validateTemplate(catalunya as Template)).toEqual([]);

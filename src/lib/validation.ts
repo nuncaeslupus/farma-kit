@@ -40,19 +40,40 @@ const PARTICLES = new Set([
 const capWord = (w: string): string =>
   w.replace(/(?<=^|[^\p{L}\p{N}])\p{L}/gu, (c) => c.toUpperCase());
 
-export const titleCase = (s: string): string =>
-  s
-    .toLowerCase()
-    .trim()
-    .split(/\s+/)
-    .map((w, i) => {
-      if (i === 0) return capWord(w); // first word heads the name — always caps
-      if (PARTICLES.has(w)) return w; // "de", "la", "i"… stay lowercase mid-name
-      // Catalan/Galician elided article: "d'aro" → "d'Aro" (lowercase d, cap noun)
-      if (/^[dl]'\p{L}/u.test(w)) return w[0] + capWord(w).slice(1);
-      return capWord(w);
-    })
-    .join(' ');
+// Regnal and road numerals (I–XXXIX). Deliberately not the full I–M range: "MIL",
+// "DI" or "LI" are words far more often than numbers in a street name.
+const ROMAN = /^(?=[ivx])x{0,3}(ix|iv|v?i{0,3})$/;
+
+const reCase = (raw: string, i: number, all: string[]): string => {
+  if (/\d/.test(raw)) return raw; // "12B", "C-17", "3r": keep as typed
+  const w = raw.toLowerCase();
+  if (i > 0) {
+    // "de", "la", "i"… stay lowercase, but only BETWEEN words: the "i" of
+    // "Jaume I" or "Jaume I, 12" is a numeral, and the "a" of "Bloc A" a name.
+    if (PARTICLES.has(w) && /^\p{L}/u.test(all[i + 1] ?? '')) return w;
+    // Catalan/Galician elided article: "d'aro" → "d'Aro" (lowercase d, cap noun)
+    if (/^[dl]['’]\p{L}/u.test(w)) return w[0] + capWord(w).slice(1);
+  }
+  // Per run of letters, so "N-II" and "XII," are recognised. After a particle it
+  // is a noun instead: "carrer del Vi" is wine, not six.
+  const afterParticle = PARTICLES.has((all[i - 1] ?? '').toLowerCase());
+  return capWord(w).replace(/\p{L}+/gu, (run) =>
+    !afterParticle && ROMAN.test(run.toLowerCase()) ? run.toUpperCase() : run,
+  );
+};
+
+/**
+ * Case a street or town for the stamp. Only input typed in ONE case is re-cased;
+ * mixed case means the user already chose it ("Pius XII", "d’Espanya"), so it is
+ * kept as typed apart from the first letter, which heads the name.
+ */
+export const titleCase = (s: string): string => {
+  const words = s.trim().split(/\s+/);
+  const joined = words.join(' ');
+  if (joined !== joined.toLowerCase() && joined !== joined.toUpperCase())
+    return joined.replace(/^\p{L}/u, (c) => c.toUpperCase());
+  return words.map(reCase).join(' ');
+};
 
 /** Escape text for interpolation into innerHTML (element text or a quoted attribute). */
 export const escapeHtml = (s: string): string =>
@@ -72,7 +93,27 @@ export function isNif(v: string): boolean {
   // spanish-nif library spec (haztecaso.github.io/spanish-nif/nif). Not an official
   // source: AEAT does not publish the K/L/M check rule in an order we could find.
   if ((m = v.match(/^[KLM](\d{7})([A-Z])$/))) return L[+m[1] % 23] === m[2];
-  return false;
+  return isEntityNif(v);
+}
+
+/**
+ * Entity NIF (Orden EHA/451/2008): letter + 7 digits + control character. A
+ * co-owned pharmacy (comunidad de bienes, "E…") stamps with one of these. The
+ * control is a Luhn-style digit, printed as a digit for A/B/E/H, as the matching
+ * letter for N/P/Q/R/S/W, and seen either way for the remaining types.
+ */
+function isEntityNif(v: string): boolean {
+  const m = v.match(/^([ABCDEFGHJNPQRSUVW])(\d{7})([0-9A-J])$/);
+  if (!m) return false;
+  const sum = [...m[2]].reduce((acc, c, i) => {
+    const n = i % 2 === 0 ? +c * 2 : +c; // 1st, 3rd, 5th, 7th are doubled
+    return acc + (n > 9 ? n - 9 : n);
+  }, 0);
+  const digit = (10 - (sum % 10)) % 10;
+  const letter = 'JABCDEFGHI'[digit];
+  if ('ABEH'.includes(m[1])) return m[3] === String(digit);
+  if ('NPQRSW'.includes(m[1])) return m[3] === letter;
+  return m[3] === String(digit) || m[3] === letter;
 }
 
 export type ValRule = {
@@ -109,6 +150,16 @@ export const VAL: Record<string, ValRule> = {
 export function pageRangeExceeds(start: number, count: number, cells: number): boolean {
   return start + count - 1 >= 10 ** cells;
 }
+
+/** Above this many sheets, ask first: it is likelier a typo than a real run. */
+export const MANY_SHEETS = 500;
+
+/**
+ * Is a run for `month` (months since year 0) worth a "that month is over" check?
+ * Last month is the normal case (its sheets are finished in the first days of the
+ * next one), so only older months count, whatever the year.
+ */
+export const isStaleMonth = (month: number, now: number): boolean => month < now - 1;
 
 /**
  * The UI language, derived SOLELY from the URL path — the only language signal.

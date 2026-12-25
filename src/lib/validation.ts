@@ -169,7 +169,7 @@ export const MAX_OFFSET_MM = 5;
 
 /** A printer offset as typed ("0,7", "-1.2") in mm, to 0.1 and within range; junk is 0. */
 export function parseOffset(v: unknown): number {
-  const n = Number(String(v ?? '').trim().replace(',', '.'));
+  const n = Number(String(v ?? '').trim().replace(',', '.').replace(/^[−–]/, '-'));
   if (!Number.isFinite(n)) return 0;
   return Math.round(Math.min(MAX_OFFSET_MM, Math.max(-MAX_OFFSET_MM, n)) * 10) / 10 || 0;
 }

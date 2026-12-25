@@ -1,6 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+/** Left edge and baseline of the first glyph of the last generated PDF. */
+async function firstGlyph(page: Page): Promise<[number, number]> {
+  const bytes = await page.evaluate(async () =>
+    Array.from(new Uint8Array(await (window as unknown as { __pdf: Blob }).__pdf.arrayBuffer())),
+  );
+  const pdf = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: true }).promise;
+  const { items } = await (await pdf.getPage(1)).getTextContent();
+  const first = items.find((i) => 'str' in i && i.str.trim());
+  if (!first || !('transform' in first)) throw new Error('no text');
+  return [first.transform[4], first.transform[5]];
+}
+
 /** Text of each page of the last generated PDF, comb digits joined. */
 async function pdfPages(page: Page): Promise<string[][]> {
   const bytes = await page.evaluate(async () =>
@@ -141,15 +153,25 @@ test('"remember me" restores the form after a reload', async ({ page }) => {
 
 test('the printer offset is clamped, remembered and offered with a test page', async ({ page }) => {
   await pickBarcelona(page);
+  await fillGeneral(page);
+  await generate(page);
+  await generated(page);
+  const [x, y] = await firstGlyph(page);
+  await page.locator('#genResult .btn-ghost').click();
   await page.locator('#adjust summary').click();
   await page.locator('#offRight').fill('0,7');
   await page.locator('#offDown').fill('-12');
   await page.locator('#offDown').blur();
   await expect(page.locator('#offRight')).toHaveValue('0.7');
   await expect(page.locator('#offDown')).toHaveValue('-5');
-  await page.locator('#calBtn').click();
+  await generate(page);
   await generated(page);
-  expect(await pdfPages(page)).toEqual([['']]); // outlines only
+  const [x2, y2] = await firstGlyph(page);
+  expect(x2 - x).toBeCloseTo((0.7 * 72) / 25.4, 1);
+  expect(y2 - y).toBeCloseTo((5 * 72) / 25.4, 1); // -5 down is up
+  await page.locator('#genResult .btn-ghost').click();
+  await page.locator('#calBtn').click();
+  await expect.poll(() => pdfPages(page)).toEqual([['']]); // outlines only
   await page.reload();
   await expect(page.locator('#offRight')).toHaveValue('0.7');
   await expect(page.locator('#offRight')).toBeVisible(); // unfolded while it applies

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { generateCalibration, generatePdf, TextTooLongError, UnsupportedCharsError } from '../src/lib/pdf/generate';
 import type { Field, Template } from '../src/lib/template';
 
@@ -124,9 +124,26 @@ describe('printer offset', () => {
     });
   });
 
-  test('the calibration page has outlines and no text', async () => {
-    const pages = await readBack(await generateCalibration(tpl, { right: 0, down: 0 }));
-    expect(pages).toEqual([[]]);
+  test('the calibration page outlines every cell, at the offset, with no text', async () => {
+    const corners = async (o: { right: number; down: number }) => {
+      const bytes = await generateCalibration(tpl, o);
+      expect(await readBack(bytes.slice())).toEqual([[]]);
+      const page = await (await getDocument({ data: bytes }).promise).getPage(1);
+      const ops = await page.getOperatorList();
+      // pdf-lib places each rectangle with a translation to its bottom-left corner.
+      return ops.argsArray
+        .filter((a, i) => ops.fnArray[i] === OPS.transform && (a[4] || a[5]))
+        .map((a) => [a[4], a[5]] as [number, number]);
+    };
+    const plain = await corners({ right: 0, down: 0 });
+    expect(plain).toHaveLength(tpl.fields.reduce((n, f) => n + f.cells, 0));
+    expect(plain[0][0]).toBeCloseTo(field('up').box.x, 1);
+    expect(plain[0][1]).toBeCloseTo(box(field('up')).b, 1);
+    const off = await corners({ right: 1, down: 2 });
+    off.forEach(([x, y], i) => {
+      expect(x - plain[i][0]).toBeCloseTo(MM, 1);
+      expect(y - plain[i][1]).toBeCloseTo(-2 * MM, 1);
+    });
   });
 
   test('the Catalunya combs sit on the measured artwork, with no printer correction', () => {

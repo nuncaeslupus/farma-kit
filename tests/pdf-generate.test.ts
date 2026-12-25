@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { generatePdf, TextTooLongError, UnsupportedCharsError } from '../src/lib/pdf/generate';
+import { generateCalibration, generatePdf, TextTooLongError, UnsupportedCharsError } from '../src/lib/pdf/generate';
 import type { Field, Template } from '../src/lib/template';
 
 // Real fonts and the shipped template, read from disk: the layout arithmetic is
@@ -107,6 +107,33 @@ describe('values too long for their box', () => {
     const err = await generatePdf(tpl, [{ address: 'Carrer del Nom Molt Llarg '.repeat(40) }]).catch((e) => e);
     expect(err).toBeInstanceOf(TextTooLongError);
     expect(err.field).toBe('address');
+  });
+});
+
+describe('printer offset', () => {
+  const MM = 72 / 25.4;
+  test('moves every item right and down by that many mm, and nothing by default', async () => {
+    const [plain] = await readBack(await generatePdf(tpl, [full]));
+    const [zero] = await readBack(await generatePdf(tpl, [full], null, { right: 0, down: 0 }));
+    const [off] = await readBack(await generatePdf(tpl, [full], null, { right: 2, down: -1.5 }));
+    expect(zero).toEqual(plain);
+    expect(off.map((i) => i.str)).toEqual(plain.map((i) => i.str));
+    off.forEach((it, i) => {
+      expect(it.x - plain[i].x).toBeCloseTo(2 * MM, 1);
+      expect(it.y - plain[i].y).toBeCloseTo(1.5 * MM, 1); // up on paper is up in PDF space
+    });
+  });
+
+  test('the calibration page has outlines and no text', async () => {
+    const pages = await readBack(await generateCalibration(tpl, { right: 0, down: 0 }));
+    expect(pages).toEqual([[]]);
+  });
+
+  test('the Catalunya combs sit on the measured artwork, with no printer correction', () => {
+    for (const k of ['up', 'month', 'year', 'page']) {
+      expect(field(k).box.y, k).toBeCloseTo(45.84, 1);
+      expect(field(k).box.y + field(k).box.h, k).toBeCloseTo(64.8, 1);
+    }
   });
 });
 

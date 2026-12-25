@@ -165,6 +165,15 @@ export function pageRangeExceeds(start: number, count: number, cells: number): b
   return start + count - 1 >= 10 ** cells;
 }
 
+export const MAX_OFFSET_MM = 5;
+
+/** A printer offset as typed ("0,7", "-1.2") in mm, to 0.1 and within range; junk is 0. */
+export function parseOffset(v: unknown): number {
+  const n = Number(String(v ?? '').trim().replace(',', '.'));
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(Math.min(MAX_OFFSET_MM, Math.max(-MAX_OFFSET_MM, n)) * 10) / 10 || 0;
+}
+
 /** Above this many sheets, ask first: it is likelier a typo than a real run. */
 export const MANY_SHEETS = 500;
 

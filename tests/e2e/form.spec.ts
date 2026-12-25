@@ -139,6 +139,22 @@ test('"remember me" restores the form after a reload', async ({ page }) => {
   await expect(page.locator('#provincia')).toHaveValue('Barcelona');
 });
 
+test('the printer offset is clamped, remembered and offered with a test page', async ({ page }) => {
+  await pickBarcelona(page);
+  await page.locator('#adjust summary').click();
+  await page.locator('#offRight').fill('0,7');
+  await page.locator('#offDown').fill('-12');
+  await page.locator('#offDown').blur();
+  await expect(page.locator('#offRight')).toHaveValue('0.7');
+  await expect(page.locator('#offDown')).toHaveValue('-5');
+  await page.locator('#calBtn').click();
+  await generated(page);
+  expect(await pdfPages(page)).toEqual([['']]); // outlines only
+  await page.reload();
+  await expect(page.locator('#offRight')).toHaveValue('0.7');
+  await expect(page.locator('#offRight')).toBeVisible(); // unfolded while it applies
+});
+
 test('the static pages load under their CSP with no blocked resource', async ({ page }) => {
   for (const path of ['programas/', 'lectores/', 'lectores/tera-d5100/', 'ca/faq/']) {
     await page.goto(path);

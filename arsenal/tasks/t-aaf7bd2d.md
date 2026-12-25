@@ -12,7 +12,7 @@ touches: [src/lib/validation.ts, src/lib/i18n.ts, tests/validation.test.ts]
 **Where:** `src/lib/validation.ts` `isNif` / `VAL.nif`; the submit handler in `src/generator/generator-app.ts` blocks on it.
 
 ### Finding
-`isNif` accepts DNI, NIE and K/L/M numbers only. A letter-first entity number (for example `E12345678`, the form a co-owned pharmacy run as a comunidad de bienes uses) is rejected, and because the field is mandatory once "stamp data" is ticked, that pharmacy cannot generate the stamp at all. There is no override.
+`isNif` accepts DNI, NIE and K/L/M numbers only. A letter-first entity number (for example `E12345674`, the form a co-owned pharmacy run as a comunidad de bienes uses) is rejected, and because the field is mandatory once "stamp data" is ticked, that pharmacy cannot generate the stamp at all. There is no override.
 
 ### Decision needed
 Is the stamp always in the name of one natural person (then this is correct, and the error text should say so), or do co-owned pharmacies stamp with the entity's number?

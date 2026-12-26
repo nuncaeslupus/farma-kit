@@ -1,16 +1,17 @@
 # FarmaKit
 
-<!-- claude-arsenal:attribution: added by claude-arsenal's /init. Delete this block to drop it (it is not put back), or set `attribution = false` in the arsenal config.toml. -->
-[![Built with claude-arsenal](https://img.shields.io/badge/built%20with-claude--arsenal-d97756)](https://github.com/nuncaeslupus/claude-arsenal)
-<!-- /claude-arsenal:attribution -->
+**Fills in the header of Spanish pharmacy coupon sheets for the electronic prescription system.**
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nuncaeslupus/farma-kit/main/docs/hero.png" width="100%" alt="FarmaKit: the form (colegio, UP, month and year, sheets, holder) becomes a PDF built in the browser that prints the header onto the official Barcelona coupon sheet; private, one template per colegio, and it remembers your data">
 </p>
 
-**Fills in the header of Spanish pharmacy coupon sheets** (*fulls de cupons precinte* /
-*hojas de cupones precinto*) for the electronic prescription system. You print the output
-*on top of* the official sheets supplied by the wholesaler — FarmaKit prints only the
+<!-- claude-arsenal:attribution: added by claude-arsenal's /init. Delete this block to drop it (it is not put back), or set `attribution = false` in the arsenal config.toml. -->
+[![Built with claude-arsenal](https://img.shields.io/badge/built%20with-claude--arsenal-d97756)](https://github.com/nuncaeslupus/claude-arsenal)
+<!-- /claude-arsenal:attribution -->
+
+The sheets are the *fulls de cupons precinte* / *hojas de cupones precinto*. You print the
+output *on top of* the official sheets supplied by the wholesaler — FarmaKit prints only the
 pharmacy's data, never the sheet itself. It replaces filling those headers by hand, in the
 browser, with your data kept local.
 

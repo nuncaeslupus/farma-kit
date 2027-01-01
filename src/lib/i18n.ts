@@ -93,6 +93,11 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     genDownload: 'Obrir / Descarregar PDF',
     genErrGeneric: 'Hi ha hagut un error generant el document. Torna-ho a provar d’aquí una estona.',
     printHint: 'Imprimeix al 100 % / mida real (no «Ajusta a la pàgina»): si s\'escala, les dades no cauran dins les caselles.',
+    adjTitle: 'Ajustar la posició de la impressió',
+    adjHelp: 'Si les dades no cauen dins les caselles, genera la pàgina de prova, imprimeix-la al 100 % sobre un full oficial i mesura quant s’han de moure les línies per coincidir amb les del full. Suma-ho al que ja hi hagi aquí (fins a 5 mm; en negatiu, cap a l’esquerra o cap amunt). Es recorda en aquest navegador.',
+    adjRight: 'Cap a la dreta (mm)',
+    adjDown: 'Cap avall (mm)',
+    adjBtn: 'Generar pàgina de prova',
     genErrChars: (c: string) =>
       `El text conté caràcters que no es poden imprimir (${c}). Substitueix-los per equivalents (p. ex. sense diacrítics) i torna-ho a provar.`,
     genErrLong: (c: string) =>
@@ -212,6 +217,11 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     genDownload: 'Abrir / Descargar PDF',
     genErrGeneric: 'Ha ocurrido un error generando el documento. Inténtalo de nuevo dentro de un rato.',
     printHint: 'Imprime al 100 % / tamaño real (no «Ajustar a la página»): si se escala, los datos no caerán dentro de las casillas.',
+    adjTitle: 'Ajustar la posición de la impresión',
+    adjHelp: 'Si los datos no caen dentro de las casillas, genera la página de prueba, imprímela al 100 % sobre una hoja oficial y mide cuánto hay que mover las líneas para que coincidan con las de la hoja. Súmalo a lo que ya haya aquí (hasta 5 mm; en negativo, hacia la izquierda o hacia arriba). Se recuerda en este navegador.',
+    adjRight: 'Hacia la derecha (mm)',
+    adjDown: 'Hacia abajo (mm)',
+    adjBtn: 'Generar página de prueba',
     genErrChars: (c: string) =>
       `El texto contiene caracteres que no se pueden imprimir (${c}). Sustitúyelos por equivalentes (p. ej. sin diacríticos) e inténtalo de nuevo.`,
     genErrLong: (c: string) =>
@@ -328,6 +338,11 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     genDownload: 'PDFa ireki / deskargatu',
     genErrGeneric: 'Errore bat gertatu da dokumentua sortzean. Saiatu berriro handik gutxira.',
     printHint: 'Inprimatu %100ean / benetako tamainan (ez «Doitu orrira»): eskalatzen bada, datuak ez dira laukien barruan geldituko.',
+    adjTitle: 'Doitu inprimaketaren posizioa',
+    adjHelp: 'Datuak ez badira laukien barruan geratzen, sortu probako orria, inprimatu %100ean orri ofizial batean eta neurtu zenbat mugitu behar diren lerroak orrikoekin bat etortzeko. Gehitu hemen dagoen balioari (5 mm arte; negatiboan, ezkerrera edo gora). Nabigatzaile honetan gogoratzen da.',
+    adjRight: 'Eskuinera (mm)',
+    adjDown: 'Behera (mm)',
+    adjBtn: 'Sortu probako orria',
     genErrChars: (c: string) =>
       `Testuak inprimatu ezin diren karaktereak ditu (${c}). Ordezkatu itzazu baliokideekin (adib. diakritikorik gabe) eta saiatu berriro.`,
     genErrLong: (c: string) =>
@@ -443,6 +458,11 @@ export const I18N: { ca: Dict; es: Dict; eu: Dict; gl: Dict } = {
     genDownload: 'Abrir / Descargar PDF',
     genErrGeneric: 'Produciuse un erro ao xerar o documento. Téntao de novo dentro dun anaco.',
     printHint: 'Imprime ao 100 % / tamaño real (non «Axustar á páxina»): se se escala, os datos non caerán dentro das caixas.',
+    adjTitle: 'Axustar a posición da impresión',
+    adjHelp: 'Se os datos non caen dentro das caixas, xera a páxina de proba, imprímea ao 100 % sobre unha folla oficial e mide canto hai que mover as liñas para que coincidan coas da folla. Súmao ao que xa haxa aquí (ata 5 mm; en negativo, cara á esquerda ou cara arriba). Lémbrase neste navegador.',
+    adjRight: 'Cara á dereita (mm)',
+    adjDown: 'Cara abaixo (mm)',
+    adjBtn: 'Xerar páxina de proba',
     genErrChars: (c: string) =>
       `O texto contén caracteres que non se poden imprimir (${c}). Substitúeos por equivalentes (p. ex. sen diacríticos) e téntao de novo.`,
     genErrLong: (c: string) =>

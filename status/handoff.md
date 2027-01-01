@@ -151,13 +151,17 @@ data box     x 399.00 .. 563.04      y 34.80 .. 129.60   (empty rectangle — th
                                      five data fields only need to sit inside it)
 ```
 
-**The shipped file carries a printer fudge:** the four combs sit 1.72 pt above the
-true sheet, added to compensate for a rotation in one printer's paper feed. It is
-within tolerance (a 19 pt cell holds a ~12.6 pt digit), but it is a *translation*
-applied to a *rotation*, which re-centres the average error rather than removing
-it — and it biases a template four colegios share toward one printer. If
-alignment complaints ever arrive, that 1.72 pt is the first thing to question;
-printer offsets belong at print time, not baked per-field.
+The four combs match these measurements exactly. Until the print offset below
+existed they sat about 2 pt higher, a correction for one printer's paper feed that
+every pharmacy inherited.
+
+## Printer offset
+
+Printers feed paper a little off, so the form has *Adjust the print position*: right
+and down in mm (±5, steps of 0.1), kept in `localStorage` (`cupons_offset`) and
+applied to every field by `generatePdf`. The test page prints the outline of each
+cell; the gap to the sheet's own lines is the number to enter. **Never fix one
+printer by moving fields in a template.** An offset cannot correct a rotation.
 
 ## Tests
 
@@ -292,7 +296,7 @@ municipalities, not localities, which is why the form keeps a town typed by hand
   override the root URL, so a link to the Spanish version rendered Catalan. Cost,
   accepted: a first-time visitor with a Catalan browser landing on `/` sees Spanish.
 - `catalunya.json` is still the only template (four col·legis). It was re-traced from
-  the original artwork and printed onto a real sheet, with the 1.72 pt caveat above.
+  the original artwork and printed onto a real sheet. The combs were moved back to the artwork afterwards.
   Every other col·legi is listed but not selectable.
 - The stamp accepts personal NIF/NIE and entity NIFs (co-owned pharmacies).
 - Every page carries the same meta CSP and fonts are self-hosted: nothing is loaded

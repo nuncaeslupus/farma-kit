@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { generatePdf, TextTooLongError, UnsupportedCharsError } from '../src/lib/pdf/generate';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { generateCalibration, generatePdf, TextTooLongError, UnsupportedCharsError } from '../src/lib/pdf/generate';
 import type { Field, Template } from '../src/lib/template';
 
 // Real fonts and the shipped template, read from disk: the layout arithmetic is
@@ -107,6 +107,50 @@ describe('values too long for their box', () => {
     const err = await generatePdf(tpl, [{ address: 'Carrer del Nom Molt Llarg '.repeat(40) }]).catch((e) => e);
     expect(err).toBeInstanceOf(TextTooLongError);
     expect(err.field).toBe('address');
+  });
+});
+
+describe('printer offset', () => {
+  const MM = 72 / 25.4;
+  test('moves every item right and down by that many mm, and nothing by default', async () => {
+    const [plain] = await readBack(await generatePdf(tpl, [full]));
+    const [zero] = await readBack(await generatePdf(tpl, [full], null, { right: 0, down: 0 }));
+    const [off] = await readBack(await generatePdf(tpl, [full], null, { right: 2, down: -1.5 }));
+    expect(zero).toEqual(plain);
+    expect(off.map((i) => i.str)).toEqual(plain.map((i) => i.str));
+    off.forEach((it, i) => {
+      expect(it.x - plain[i].x).toBeCloseTo(2 * MM, 1);
+      expect(it.y - plain[i].y).toBeCloseTo(1.5 * MM, 1); // up on paper is up in PDF space
+    });
+  });
+
+  test('the calibration page outlines every cell, at the offset, with no text', async () => {
+    const corners = async (o: { right: number; down: number }) => {
+      const bytes = await generateCalibration(tpl, o);
+      expect(await readBack(bytes.slice())).toEqual([[]]);
+      const page = await (await getDocument({ data: bytes }).promise).getPage(1);
+      const ops = await page.getOperatorList();
+      // pdf-lib places each rectangle with a translation to its bottom-left corner.
+      return ops.argsArray
+        .filter((a, i) => ops.fnArray[i] === OPS.transform && (a[4] || a[5]))
+        .map((a) => [a[4], a[5]] as [number, number]);
+    };
+    const plain = await corners({ right: 0, down: 0 });
+    expect(plain).toHaveLength(tpl.fields.reduce((n, f) => n + f.cells, 0));
+    expect(plain[0][0]).toBeCloseTo(field('up').box.x, 1);
+    expect(plain[0][1]).toBeCloseTo(box(field('up')).b, 1);
+    const off = await corners({ right: 1, down: 2 });
+    off.forEach(([x, y], i) => {
+      expect(x - plain[i][0]).toBeCloseTo(MM, 1);
+      expect(y - plain[i][1]).toBeCloseTo(-2 * MM, 1);
+    });
+  });
+
+  test('the Catalunya combs sit on the measured artwork, with no printer correction', () => {
+    for (const k of ['up', 'month', 'year', 'page']) {
+      expect(field(k).box.y, k).toBeCloseTo(45.84, 1);
+      expect(field(k).box.y + field(k).box.h, k).toBeCloseTo(64.8, 1);
+    }
   });
 });
 

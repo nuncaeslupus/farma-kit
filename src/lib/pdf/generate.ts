@@ -35,6 +35,42 @@ export class TextTooLongError extends Error {
   }
 }
 
+/** Correction for where a printer feeds the paper, in mm: right and down are positive. */
+export interface PrintOffset {
+  right: number;
+  down: number;
+}
+const PT_PER_MM = 72 / 25.4;
+
+const moved = (fields: Field[], o: PrintOffset): Field[] =>
+  fields.map((f) => ({
+    ...f,
+    box: { ...f.box, x: f.box.x + o.right * PT_PER_MM, y: f.box.y + o.down * PT_PER_MM },
+  }));
+
+/**
+ * One data-free page with the outline of every box and cell, to print on an
+ * official sheet: the gap between these lines and the printed ones is the offset
+ * to enter. Drawn with the current offset, so a second print checks the first.
+ */
+export async function generateCalibration(tpl: Template, offset: PrintOffset): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([tpl.sheet.w, tpl.sheet.h]);
+  for (const { box: b, cells } of moved(tpl.fields, offset)) {
+    const w = b.w / cells;
+    for (let i = 0; i < cells; i++)
+      page.drawRectangle({
+        x: b.x + i * w,
+        y: tpl.sheet.h - b.y - b.h,
+        width: w,
+        height: b.h,
+        borderColor: rgb(0, 0, 0),
+        borderWidth: 0.4,
+      });
+  }
+  return doc.save();
+}
+
 function assertPrintable(font: PDFFont, key: string, value: string): void {
   const have = new Set(font.getCharacterSet());
   const missing = [...new Set([...value])].filter((c) => /\S/.test(c) && !have.has(c.codePointAt(0)!));
@@ -45,17 +81,19 @@ function assertPrintable(font: PDFFont, key: string, value: string): void {
  * Build the filled PDF entirely client-side — one page per entry in `pages`
  * (each a key→value map). When `basePdf` is given the data is drawn over the
  * official sheet (a visual test); for real printing pass none and print the
- * data-only overlay onto physical paper.
+ * data-only overlay onto physical paper. `offset` moves the data, never the sheet.
  */
 export async function generatePdf(
   tpl: Template,
   pages: Record<string, string>[],
   basePdf?: ArrayBuffer | null,
+  offset: PrintOffset = { right: 0, down: 0 },
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   registerFonts(doc);
   const baseDoc = basePdf ? await PDFDocument.load(basePdf) : null;
   const cache = new Map<string, PDFFont>();
+  const fields = moved(tpl.fields, offset);
 
   for (const pageData of pages) {
     let page: PDFPage;
@@ -66,7 +104,7 @@ export async function generatePdf(
     } else {
       page = doc.addPage([tpl.sheet.w, tpl.sheet.h]);
     }
-    for (const f of tpl.fields) {
+    for (const f of fields) {
       const font = await embedFont(doc, f.style.font, f.style.bold, f.style.italic, cache);
       // NEVER fall back to f.sample: samples are the editor's preview placeholders,
       // so a field the caller omitted — the stamp data when the user did not ask
